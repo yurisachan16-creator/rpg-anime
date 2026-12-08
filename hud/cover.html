@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>零级斩杀 封面</title>
+<!-- 封面：node hud/cover.mjs 背景图 输出目录。按视口高度（vh）排版，同一套设计出 1920×1080、1280×720、1146×717。
+     背景用 1080p 母版里不带 HUD 的画面帧；标签、字的样式取自 hud.html（冷光全息）。 -->
+<style>
+@font-face{font-family:"Noto Sans SC V";src:url("../assets/fonts/NotoSansSC.ttf") format("truetype");font-weight:100 900}
+:root{--ink:#F2F8FF;--line:rgba(226,243,255,.92);--glow:rgba(125,208,255,.8);--glass:rgba(7,15,24,.6);--red:#FF4A5E;--redline:rgba(255,128,142,.95)}
+html,body{margin:0;width:100vw;height:100vh;overflow:hidden;background:#05080d}
+body{position:relative;color:var(--ink);font-family:"Noto Sans SC V","PingFang SC",sans-serif;-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision}
+#bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--px,60%) var(--py,50%)}
+/* 左下压暗放标题；右下的白光刃不压，保住亮度 */
+#shade{position:absolute;inset:0;background:
+  radial-gradient(ellipse 62vh 46vh at 0% 100%,rgba(3,6,11,.9) 0%,rgba(3,6,11,.78) 45%,rgba(3,6,11,0) 100%),
+  radial-gradient(ellipse 120vh 70vh at 0% 100%,rgba(3,6,11,.5) 0%,rgba(3,6,11,0) 100%),
+  linear-gradient(180deg,rgba(3,6,11,.35) 0%,rgba(3,6,11,0) 22%)}
+
+/* 头顶标签：和片中凛音的 LV 标签同一套（角括号玻璃面板 + 红字） */
+.brk{background:
+  linear-gradient(var(--l),var(--l)) 0 0/1.6vh 1px no-repeat,linear-gradient(var(--l),var(--l)) 0 0/1px 1.6vh no-repeat,
+  linear-gradient(var(--l),var(--l)) 100% 0/1.6vh 1px no-repeat,linear-gradient(var(--l),var(--l)) 100% 0/1px 1.6vh no-repeat,
+  linear-gradient(var(--l),var(--l)) 0 100%/1.6vh 1px no-repeat,linear-gradient(var(--l),var(--l)) 0 100%/1px 1.6vh no-repeat,
+  linear-gradient(var(--l),var(--l)) 100% 100%/1.6vh 1px no-repeat,linear-gradient(var(--l),var(--l)) 100% 100%/1px 1.6vh no-repeat,
+  var(--glass);box-shadow:inset 0 0 0 1px rgba(226,243,255,.12)}
+#tag{--l:var(--redline);position:absolute;left:var(--tx,4.2vh);top:var(--ty,5vh);display:flex;align-items:center;gap:1.5vh;padding:1.25vh 2.3vh 1.05vh 2.1vh;white-space:nowrap}
+#tag .nm{font:600 2.9vh/1 "PingFang SC";letter-spacing:.14em;color:var(--ink)}
+#tag .old{position:relative;font:700 4.6vh/1 "Avenir Next Condensed";letter-spacing:.04em;color:rgba(226,243,255,.58);text-shadow:0 0 1vh rgba(125,208,255,.55)}
+#tag .old::after{content:"";position:absolute;left:-6%;right:-6%;top:52%;height:.32vh;background:var(--red);box-shadow:0 0 .8vh rgba(255,47,75,.9);transform:rotate(-8deg)}
+#tag .to{font:600 3vh/1 "Avenir Next Condensed";color:rgba(255,160,170,.9);letter-spacing:-.1em}
+#tag .lv{font:700 7.4vh/1 "Avenir Next Condensed";letter-spacing:.04em;color:var(--red);text-shadow:0 0 1.1vh rgba(255,47,75,.95),0 0 .2vh rgba(0,0,0,.5)}
+#tag .scan{position:absolute;left:0;right:0;top:0;height:2px;margin-top:-1px;background:linear-gradient(90deg,transparent,rgba(255,226,230,.95) 18%,rgba(255,226,230,.95) 82%,transparent);box-shadow:0 0 1.2vh rgba(255,90,110,.8)}
+
+/* 标题块 */
+#title{--l:var(--line);position:absolute;left:var(--lx,4.2vh);bottom:var(--by,5vh);padding:2.3vh 3.6vh 2.5vh 3.1vh;
+  --glass:linear-gradient(135deg,rgba(226,243,255,.1),rgba(226,243,255,.02)),rgba(4,9,16,.66);
+  -webkit-backdrop-filter:blur(1.1vh) brightness(.62);backdrop-filter:blur(1.1vh) brightness(.62)}
+#title .scan{position:absolute;left:0;right:0;top:0;height:2px;margin-top:-1px;background:linear-gradient(90deg,transparent,rgba(236,250,255,.95) 18%,rgba(236,250,255,.95) 82%,transparent);box-shadow:0 0 1.2vh var(--glow)}
+.kick{display:flex;align-items:center;gap:1.4vh;font:600 2.25vh/1 "Avenir Next Condensed";letter-spacing:.36em;color:rgba(226,243,255,.92)}
+.kick i{display:block;width:5vh;height:1px;background:linear-gradient(90deg,transparent,var(--line))}
+.kick b{font-weight:600;color:rgba(125,208,255,.95)}
+h1{margin:1.5vh 0 0 -.5vh;font-weight:900;font-size:16vh;line-height:1;letter-spacing:.03em;white-space:nowrap;
+  background:linear-gradient(180deg,#FFFFFF 0%,#F2F9FF 52%,#BFE3FF 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 1.6vh rgba(125,208,255,.5)) drop-shadow(0 .5vh 1vh rgba(0,0,0,.55))}
+.rule{height:1px;margin:1.7vh 0 0;width:100%;background:linear-gradient(90deg,var(--line),rgba(226,243,255,0))}
+.tagline{margin:1.6vh 0 0;font-weight:700;font-size:4.1vh;line-height:1.2;letter-spacing:.06em;color:var(--ink);text-shadow:0 .3vh .8vh rgba(0,0,0,.6)}
+.tagline em{font-style:normal;color:#FF6B7C}
+</style>
+</head>
+<body>
+<img id="bg" alt="">
+<div id="shade"></div>
+<div id="tag" class="brk"><div class="scan"></div><span class="nm">凛音</span><span class="old">LV.99</span><span class="to">▶▶</span><span class="lv">LV.1</span></div>
+<div id="title" class="brk"><div class="scan"></div>
+  <div class="kick"><i></i>ORIGINAL TV ANIME <b>·</b> 30 SEC</div>
+  <h1>零级斩杀</h1>
+  <div class="rule"></div>
+  <p class="tagline">烧掉两年的 <em>99</em> 级，换最后一刀</p>
+</div>
+<script>
+// ?bg=图片路径&px=60%&py=50%&tx=…&ty=…（位置参数可选，按尺寸微调）
+const q = new URLSearchParams(location.search);
+document.getElementById("bg").src = q.get("bg") || "";
+for (const k of ["px", "py", "tx", "ty", "lx", "by"]) if (q.get(k)) document.documentElement.style.setProperty("--" + k, q.get(k));
+</script>
+</body>
+</html>

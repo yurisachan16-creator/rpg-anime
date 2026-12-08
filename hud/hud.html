@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>零级斩杀 HUD · A 冷光全息</title>
+<!--
+  《零级斩杀》HUD 逐帧动画（A 冷光全息，样式照搬 board/hud/mock/hud-mock.html 里用户选中的 A 套）。
+  window.renderFrame(f, mask) 按全片帧号（24 fps，0–690）摆好这一帧，返回 {any, glass}：
+    any = 这一帧有没有东西；glass = 有没有磨砂玻璃面板（要不要再截一张遮罩）。
+  mask=true 时只画玻璃面板的形状（白色），合成时用它把面板背后的画面模糊。
+  时间都对着 150 BPM 的拍点：第 k 拍在第 9.6k 帧。由 hud/capture.mjs 截图。
+  打开 hud.html#200 可以直接看第 200 帧（调试用）。
+-->
+<style>
+html,body{margin:0;background:transparent;overflow:hidden}
+#stage{position:relative;width:1280px;height:720px;overflow:hidden;-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision;
+  --ink:#EEF7FF;--line:rgba(226,243,255,.92);--soft:rgba(226,243,255,.34);--glow:rgba(125,208,255,.8);--glass:rgba(7,15,24,.52);
+  --hp:#FF5242;--pawn:#FF2F4B;--dim:rgba(226,243,255,.64);color:var(--ink)}
+#stage *{box-sizing:border-box}
+.el{position:absolute;left:0;top:0}
+.num{font-variant-numeric:tabular-nums}
+.brk{background:
+  linear-gradient(var(--line),var(--line)) 0 0/14px 1px no-repeat,
+  linear-gradient(var(--line),var(--line)) 0 0/1px 14px no-repeat,
+  linear-gradient(var(--line),var(--line)) 100% 0/14px 1px no-repeat,
+  linear-gradient(var(--line),var(--line)) 100% 0/1px 14px no-repeat,
+  linear-gradient(var(--line),var(--line)) 0 100%/14px 1px no-repeat,
+  linear-gradient(var(--line),var(--line)) 0 100%/1px 14px no-repeat,
+  linear-gradient(var(--line),var(--line)) 100% 100%/14px 1px no-repeat,
+  linear-gradient(var(--line),var(--line)) 100% 100%/1px 14px no-repeat,
+  var(--glass);
+  box-shadow:inset 0 0 0 1px rgba(226,243,255,.12)}
+.scan{position:absolute;left:0;right:0;top:0;height:2px;margin-top:-1px;opacity:0;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(236,250,255,.95) 18%,rgba(236,250,255,.95) 82%,transparent);box-shadow:0 0 12px var(--glow)}
+.in{will-change:opacity,transform}
+
+/* Boss 血条 */
+.boss{width:640px;padding:12px 18px 11px}
+.boss .hd{display:flex;align-items:baseline;gap:14px}
+.boss .nm{font:600 21px/1 "PingFang SC";letter-spacing:.16em;text-shadow:0 0 12px var(--glow)}
+.boss .en{font:600 12px/1 "Avenir Next Condensed";letter-spacing:.34em;color:var(--dim)}
+.boss .lv{margin-left:auto;font:700 19px/1 "Avenir Next Condensed";letter-spacing:.06em}
+.bar{position:relative;height:10px;margin-top:10px;border:1px solid var(--line);background:rgba(0,0,0,.4)}
+.trk{position:absolute;inset:0}
+.trk i{position:absolute;left:0;top:0;bottom:0;width:1.2%;background:var(--hp);box-shadow:0 0 6px var(--hp),0 0 18px rgba(255,82,66,.75)}
+.trk b{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),var(--soft) calc(10% - 1px) 10%)}
+.boss .ft{display:flex;justify-content:space-between;margin-top:7px;font:600 12px/1 "Avenir Next Condensed";letter-spacing:.22em;color:var(--dim)}
+.boss .ft .num{color:var(--ink)}
+
+/* 名牌 */
+.tag{display:flex;align-items:center;gap:11px;padding:8px 15px 7px 14px;white-space:nowrap}
+.tag .nm{font:600 18px/1 "PingFang SC";letter-spacing:.12em}
+.tag .lv{font:700 31px/1 "Avenir Next Condensed";letter-spacing:.04em;text-shadow:0 0 10px var(--glow)}
+.tag.red .lv{color:#FF4A5E;text-shadow:0 0 10px rgba(255,47,75,.95),0 0 2px rgba(0,0,0,.5)}
+/* C8 后半的红名牌：和 C2 的“凛音 LV.99”同一块牌子，放大、角标转红，读成“还是她，99 → 1” */
+.tag.red{--line:rgba(255,128,142,.95)}
+.tag.big{gap:13px;padding:10px 18px 9px 17px}
+.tag.big .nm{font-size:22px}
+.tag.big .lv{font-size:50px}
+.tag.ptr::after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top:7px solid var(--line)}
+
+/* 典当祭坛 */
+.pawn{width:268px;padding:15px 16px 16px;transform-origin:0 0}
+.pawn .t{display:flex;align-items:baseline;justify-content:space-between;font:600 15px/1 "PingFang SC";letter-spacing:.3em}
+.pawn .t small{font:600 10px/1 "Avenir Next Condensed";letter-spacing:.3em;color:var(--dim)}
+.pawn .body{display:flex;gap:20px;margin-top:15px}
+.vg{position:relative;flex:none;width:12px;height:214px;border:1px solid var(--line)}
+.vg .burn{position:absolute;left:0;right:0;top:0;background:repeating-linear-gradient(-45deg,rgba(255,47,75,.6) 0 2px,transparent 2px 5px)}
+.vg .keep{position:absolute;left:0;right:0;bottom:0;background:var(--ink);box-shadow:0 0 10px var(--glow)}
+.vg .tick{position:absolute;inset:0;background:repeating-linear-gradient(180deg,transparent 0 calc(10% - 1px),rgba(7,15,24,.6) calc(10% - 1px) 10%)}
+.vg .mk{position:absolute;left:-7px;right:-7px;height:2px;margin-top:-1px;background:var(--pawn);box-shadow:0 0 8px var(--pawn)}
+.pawn .k{font:600 13px/1 "Avenir Next Condensed";letter-spacing:.3em;color:var(--dim)}
+.pawn .from{margin-top:6px;font:600 34px/1 "Avenir Next Condensed";color:var(--dim);text-decoration:line-through 2px var(--pawn)}
+.pawn .arr{margin:2px 0 0 8px;font:600 15px/1 "Avenir Next Condensed";color:var(--pawn)}
+.pawn .to{font:700 88px/.9 "Avenir Next Condensed";text-shadow:0 0 16px var(--glow);transform-origin:0 70%}
+.pawn .to.red{color:#FF4A5E;text-shadow:0 0 16px rgba(255,47,75,.9)}
+.pawn .warn{margin-top:12px;font:600 15px/1.55 "PingFang SC";letter-spacing:.32em;color:var(--pawn);text-shadow:0 0 10px rgba(255,47,75,.9),0 0 2px rgba(0,0,0,.6);transform-origin:0 50%}
+
+/* 日期卡 */
+.card{width:232px;height:104px;transform-origin:50% 50%}
+.card .shard,.card .face,.card .hot{position:absolute;inset:0}
+.card svg.crack{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.card .face{padding:13px 16px;border:1px solid var(--line);background:linear-gradient(135deg,rgba(226,243,255,.2),rgba(226,243,255,.05)),rgba(7,15,24,.42);box-shadow:inset 0 0 22px rgba(125,208,255,.22)}
+.card .l{display:flex;justify-content:space-between;font:600 13px/1 "Avenir Next Condensed";letter-spacing:.24em;color:var(--dim)}
+.card .l span+span{font-family:"PingFang SC";letter-spacing:.2em}
+.card .d{margin-top:12px;font:700 40px/1 "Avenir Next Condensed";letter-spacing:.03em;text-shadow:0 0 12px var(--glow)}
+.card .crack line{stroke:#fff;stroke-width:1.6;filter:drop-shadow(0 0 3px #9fe0ff)}
+.card .hot{background:#fff;box-shadow:0 0 24px rgba(160,225,255,.9)}
+
+/* 首杀达成 */
+.clear{width:440px;padding:24px 30px 22px}
+.clear .en{font:600 14px/1 "Avenir Next Condensed";letter-spacing:.5em;color:#a6e0ff;white-space:nowrap;height:14px}
+.clear .zh{margin-top:14px;font:600 66px/1 "PingFang SC";letter-spacing:.2em;text-shadow:0 0 20px var(--glow),0 0 2px #fff;transform-origin:0 50%}
+.clear .rule{height:1px;margin-top:16px;background:linear-gradient(90deg,var(--line),transparent);transform-origin:0 50%}
+.clear .sub{margin-top:12px;font:500 14px/1 "PingFang SC";letter-spacing:.3em;color:var(--dim)}
+.clear .edge{position:absolute;top:-6px;bottom:-6px;width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 14px #bfeaff,0 0 30px var(--glow);opacity:0}
+
+/* 字幕：和 HUD 同一套字，白字深色描边，底部居中。类名用 dlg，别和“首杀达成”面板里的 .sub 撞名 */
+.dlg{left:0;top:auto;bottom:46px;width:1280px;text-align:center;font:600 35px/1.3 "PingFang SC";letter-spacing:.06em;color:#fff;
+  text-shadow:2px 0 0 #0b1016,-2px 0 0 #0b1016,0 2px 0 #0b1016,0 -2px 0 #0b1016,1.5px 1.5px 0 #0b1016,-1.5px 1.5px 0 #0b1016,1.5px -1.5px 0 #0b1016,-1.5px -1.5px 0 #0b1016,0 3px 12px rgba(0,0,0,.55)}
+/* 中文省略号要居中：苹方的“…”贴在底线上（西文习惯），整体抬到字身中线 */
+.dlg .ell{position:relative;top:-.32em}
+
+/* 叠层 SVG：引线、光环、碎片 */
+#fx{position:absolute;left:0;top:0;width:1280px;height:720px;overflow:visible;pointer-events:none}
+#fx .lead{fill:none;stroke:var(--line);stroke-width:1.2;filter:drop-shadow(0 0 3px rgba(125,208,255,.9))}
+#fx .lead.red{stroke:rgba(255,120,135,.95);filter:drop-shadow(0 0 3px rgba(255,47,75,.9))}
+#fx .dot{fill:var(--ink);filter:drop-shadow(0 0 4px var(--glow))}
+#fx .dot.red{fill:#FF4A5E;filter:drop-shadow(0 0 4px rgba(255,47,75,.95))}
+#fx .dotring{fill:none;stroke:var(--line);stroke-width:1}
+#fx .r-main{fill:none;stroke-width:1.6}
+#fx .r-in{fill:none;stroke:var(--soft);stroke-width:1}
+#fx .r-seg path{stroke:none}
+#fx .r-tick line{stroke:var(--soft);stroke-width:1}
+#fx .frag{fill:none;stroke-linecap:butt}
+#fx .shock{fill:none}
+
+/* 遮罩模式：只留磨砂玻璃的形状 */
+.mask #stage *{color:transparent!important;text-shadow:none!important;box-shadow:none!important;text-decoration-color:transparent!important;border-color:transparent!important}
+.mask #stage .brk,.mask #stage .card .face{background:#fff!important}
+.mask #stage .bar,.mask #stage .vg,.mask #stage .scan,.mask #stage .hot,.mask #stage .edge,.mask #fx,.mask #stage .dlg,.mask #stage .card svg{visibility:hidden!important}
+.mask #stage .tag.ptr::after{border-top-color:transparent!important}
+</style>
+<script src="track.js"></script>
+</head>
+<body><div id="stage"><svg id="fx" viewBox="0 0 1280 720"></svg></div>
+<script>
+'use strict';
+const st = document.getElementById('stage'), fx = document.getElementById('fx'), NS = 'http://www.w3.org/2000/svg';
+
+/* ---------- 小工具 ---------- */
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, t) => a + (b - a) * t;
+const seg = (f, a, b) => clamp((f - a) / (b - a));
+const eo = t => 1 - Math.pow(1 - t, 3);
+const ei = t => t * t * t;
+const eio = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const eback = t => { const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
+const decay = (f, f0, n) => (f >= f0 && f < f0 + n) ? 1 - (f - f0) / n : 0;   // f0 起 n 帧内从 1 线性掉到 0
+function rnd(s) { const x = Math.sin(s * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); }
+function el(html) { const d = document.createElement('div'); d.innerHTML = html.trim(); const e = d.firstElementChild; e.classList.add('el'); st.appendChild(e); return e; }
+function sv(tag, attrs, parent = fx) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; }
+function show(e, on) { e.style.display = on ? '' : 'none'; return on; }
+function interp(pts, f) {  // 分段线性：[[帧, 值], …]
+  if (f <= pts[0][0]) return pts[0][1];
+  for (let i = 1; i < pts.length; i++) if (f <= pts[i][0]) return lerp(pts[i - 1][1], pts[i][1], (f - pts[i - 1][0]) / (pts[i][0] - pts[i - 1][0]));
+  return pts[pts.length - 1][1];
+}
+// 面板开机：从中间（或一侧）横向展开 + 扫描线；返回进度
+function boot(e, f, f0, n = 5, from = 'mid') {
+  const p = seg(f, f0, f0 + n), q = eo(p);
+  const L = from === 'mid' ? (1 - q) * 50 : from === 'right' ? (1 - q) * 100 : 0;
+  const R = from === 'mid' ? (1 - q) * 50 : from === 'left' ? (1 - q) * 100 : 0;
+  e.style.clipPath = p >= 1 ? 'none' : `inset(-40px ${R}% -40px ${L}%)`;
+  const sc = e.querySelector(':scope > .scan');
+  if (sc) { sc.style.top = (p * 100) + '%'; sc.style.opacity = p > 0 && p < 1 ? Math.sin(p * Math.PI).toFixed(3) : 0; }
+  return p;
+}
+
+/* ---------- 眼睛跟踪（5 帧平滑）---------- */
+const TR = {};
+for (const name in window.TRACK) {
+  const raw = window.TRACK[name], ks = Object.keys(raw).map(Number).sort((a, b) => a - b), out = {};
+  for (const k of ks) {
+    let a = [0, 0, 0, 0], n = 0;
+    for (let j = k - 2; j <= k + 2; j++) if (raw[j]) { a[0] += raw[j][0][0]; a[1] += raw[j][0][1]; a[2] += raw[j][1][0]; a[3] += raw[j][1][1]; n++; }
+    out[k] = a.map(v => v / n);
+  }
+  TR[name] = { ks, out };
+}
+function head(name, f) {
+  const { ks, out } = TR[name], k = Math.min(Math.max(f, ks[0]), ks[ks.length - 1]), [x1, y1, x2, y2] = out[k];
+  return { x: (x1 + x2) / 2, y: (y1 + y2) / 2, d: Math.hypot(x2 - x1, y2 - y1) };
+}
+
+/* ---------- 元素 ---------- */
+const boss = el(`<div class="boss brk"><div class="scan"></div><div class="hd in"><span class="nm">黑曜巨像</span><span class="en">OBSIDIAN COLOSSUS</span><span class="lv num">LV.120</span></div><div class="bar in"><div class="trk"><b></b><i></i></div></div><div class="ft in"><span>HP</span><span class="num">10,560 / 880,000</span></div></div>`);
+const bossFill = boss.querySelector('.trk i'), bossIn = [...boss.querySelectorAll('.in')];
+
+const tag2 = el(`<div class="tag brk"><div class="scan"></div><span class="nm in">凛音</span><span class="lv num in">LV.99</span></div>`);
+const tag8 = el(`<div class="tag brk red big"><div class="scan"></div><span class="nm in">凛音</span><span class="lv num in">LV.1</span></div>`);
+const tag11 = el(`<div class="tag brk ptr"><div class="scan"></div><span class="lv num in">LV.1</span></div>`);
+
+const pawn = el(`<div class="pawn brk"><div class="scan"></div><div class="t in"><span>典当祭坛</span><small>PAWN ALTAR</small></div><div class="body in"><div class="vg"><div class="burn"></div><div class="keep"></div><div class="tick"></div><div class="mk"></div></div><div class="rd"><div class="k">LV</div><div class="from num">99</div><div class="arr">▼</div><div class="to num">99</div><div class="warn"><span>永久典当<br>不可逆</span></div></div></div></div>`);
+const P = { burn: pawn.querySelector('.burn'), keep: pawn.querySelector('.keep'), mk: pawn.querySelector('.mk'), from: pawn.querySelector('.from'), arr: pawn.querySelector('.arr'), to: pawn.querySelector('.to'), warn: pawn.querySelector('.warn'), ins: [...pawn.querySelectorAll('.in')] };
+
+const EN = 'WORLD FIRST CLEAR';
+const clear = el(`<div class="clear brk"><div class="scan"></div><div class="edge"></div><div class="en"></div><div class="zh">首杀达成</div><div class="rule"></div><div class="sub">黑曜巨像 · 全服首次讨伐</div></div>`);
+const CL = { en: clear.querySelector('.en'), zh: clear.querySelector('.zh'), rule: clear.querySelector('.rule'), sub: clear.querySelector('.sub'), edge: clear.querySelector('.edge') };
+
+const sub = el(`<div class="dlg"></div>`);
+
+// 日期卡：C4 三张（样张位置），C8 前半六张越碎越快
+const CARD = (lv, d) => `<div class="face"><div class="l"><span>${lv}</span><span>达成</span></div><div class="d num">${d}</div></div>`;
+const CARDS = [
+  // lv, 日期, x, y, 旋转, 出现帧, 碎裂帧, 碎裂帧数, 种子, 缩放, 镜头最后一帧
+  ['LV.98', '2026.09.21', 968, 48, -5, 185, 202, 10, 3, 1, 229],
+  ['LV.87', '2026.03.14', 1012, 176, 4, 189, 211, 10, 7, 1, 229],
+  ['LV.73', '2025.10.18', 936, 300, -2, 193, 221, 10, 11, 1, 229],
+  ['LV.49', '2025.05.03', 70, 486, 4, 413, 422, 9, 13, .72, 450],
+  ['LV.42', '2025.03.08', 1010, 70, -5, 423, 432, 8, 17, .72, 450],
+  ['LV.33', '2025.01.19', 1060, 300, 3, 430, 437, 7, 19, .72, 450],
+  ['LV.20', '2024.12.25', 120, 560, -3, 435, 441, 6, 23, .72, 450],
+  ['LV.11', '2024.11.20', 1000, 170, 6, 439, 445, 6, 29, .72, 450],
+  ['LV.2', '2024.11.02', 1070, 470, -4, 442, 448, 5, 31, .72, 450],
+].map(([lv, d, x, y, r, tin, tsh, dur, seed, s, end]) => {
+  const e = el(`<div class="card"></div>`); e.style.left = x + 'px'; e.style.top = y + 'px';
+  return { e, html: CARD(lv, d), r, tin, tsh, dur, seed, s, end };
+});
+
+// 碎裂（沿用样张里的算法）：p 0–0.3 裂纹长出，0.3–1 碎片飞散、下落、变淡
+function shatter(card, p, seed) {
+  const W = 232, H = 104, face = card.querySelector('.face');
+  const cx = 50 + rnd(seed) * 14 - 7, cy = 46 + rnd(seed + 1) * 14 - 7;
+  const pts = [[0, 0], [26, 0], [60, 0], [100, 0], [100, 40], [100, 100], [66, 100], [30, 100], [0, 100], [0, 48]];
+  card.innerHTML = '';
+  const crack = Math.min(1, p / 0.3), t = Math.max(0, (p - 0.3) / 0.7);
+  pts.forEach((a, i) => {
+    const b = pts[(i + 1) % pts.length], sh = document.createElement('div'); sh.className = 'shard';
+    sh.style.clipPath = `polygon(${cx}% ${cy}%,${a[0]}% ${a[1]}%,${b[0]}% ${b[1]}%)`;
+    sh.appendChild(face.cloneNode(true));
+    const gx = (cx + a[0] + b[0]) / 3, gy = (cy + a[1] + b[1]) / 3, k = 1.6 + rnd(seed + i * 3) * 1.6;
+    const dx = (gx - cx) / 100 * W * k * t, dy = (gy - cy) / 100 * H * k * t + 70 * t * t, r = (rnd(seed + i * 7) * 2 - 1) * 60 * t;
+    sh.style.transformOrigin = `${gx}% ${gy}%`;
+    sh.style.transform = `translate(${dx}px,${dy}px) rotate(${r}deg)`;
+    sh.style.opacity = (1 - t * 0.9).toFixed(3);
+    card.appendChild(sh);
+  });
+  if (crack > 0 && t < 0.5) {
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('class', 'crack'); svg.setAttribute('viewBox', '0 0 100 100'); svg.setAttribute('preserveAspectRatio', 'none');
+    pts.forEach(a => { const l = document.createElementNS(NS, 'line'); l.setAttribute('x1', cx); l.setAttribute('y1', cy); l.setAttribute('x2', cx + (a[0] - cx) * crack); l.setAttribute('y2', cy + (a[1] - cy) * crack); l.setAttribute('vector-effect', 'non-scaling-stroke'); svg.appendChild(l); });
+    svg.style.opacity = (1 - t * 2).toFixed(3); card.appendChild(svg);
+  }
+}
+
+/* ---------- 叠层 SVG ---------- */
+const lead = sv('polyline', { class: 'lead' }), dotRing = sv('circle', { class: 'dotring' }), dot = sv('rect', { class: 'dot', width: 8, height: 8, x: -4, y: -4 });
+function drawLead(pts, p, red, f0, f) {
+  const on = !!pts;
+  [lead, dot, dotRing].forEach(e => e.style.display = on ? '' : 'none');
+  if (!on) return;
+  lead.setAttribute('points', pts.map(q => q.join(',')).join(' '));
+  let len = 0; for (let i = 1; i < pts.length; i++) len += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+  lead.style.strokeDasharray = len; lead.style.strokeDashoffset = (1 - eo(p)) * len;
+  lead.classList.toggle('red', red); dot.classList.toggle('red', red);
+  const s = eback(seg(f, f0, f0 + 3));
+  dot.setAttribute('transform', `translate(${pts[0][0]},${pts[0][1]}) rotate(45) scale(${s})`);
+  const rp = seg(f, f0, f0 + 7);
+  dotRing.setAttribute('cx', pts[0][0]); dotRing.setAttribute('cy', pts[0][1]); dotRing.setAttribute('r', 4 + 16 * eo(rp));
+  dotRing.style.opacity = rp > 0 && rp < 1 ? (1 - rp) : 0;
+  dotRing.style.stroke = red ? 'rgba(255,90,110,.95)' : '';
+}
+
+// 光环（C8 前半）：主环 + 内环 + 49 段等级刻度（LV.2–50）+ 外圈转动的细刻度；第 451 帧（闪白）炸碎
+const RC = { x: 636, y: 330, R: 292 };
+const ringG = sv('g', {}), ringMain = sv('circle', { class: 'r-main', r: RC.R }, ringG), ringIn = sv('circle', { class: 'r-in', r: RC.R - 9 }, ringG);
+const segG = sv('g', { class: 'r-seg' }, ringG), tickG = sv('g', { class: 'r-tick' }, ringG);
+function arcBand(r1, r2, a0, a1) {
+  const p = (r, a) => [r * Math.cos(a), r * Math.sin(a)], big = (a1 - a0) > Math.PI ? 1 : 0;
+  const [x0, y0] = p(r2, a0), [x1, y1] = p(r2, a1), [x2, y2] = p(r1, a1), [x3, y3] = p(r1, a0);
+  return `M${x0.toFixed(2)},${y0.toFixed(2)}A${r2},${r2} 0 ${big} 1 ${x1.toFixed(2)},${y1.toFixed(2)}L${x2.toFixed(2)},${y2.toFixed(2)}A${r1},${r1} 0 ${big} 0 ${x3.toFixed(2)},${y3.toFixed(2)}Z`;
+}
+const SEGS = [];
+for (let i = 0; i < 49; i++) {  // 第 i 段 = LV.(i+2)，从正上方顺时针
+  const a0 = -Math.PI / 2 + i * 2 * Math.PI / 49 + 0.012, a1 = a0 + 2 * Math.PI / 49 - 0.024;
+  SEGS.push(sv('path', { d: arcBand(RC.R + 6, RC.R + 15, a0, a1) }, segG));
+}
+for (let i = 0; i < 120; i++) {
+  const a = i * Math.PI / 60, r0 = RC.R + 22, r1 = RC.R + (i % 5 ? 27 : 33);
+  sv('line', { x1: (r0 * Math.cos(a)).toFixed(2), y1: (r0 * Math.sin(a)).toFixed(2), x2: (r1 * Math.cos(a)).toFixed(2), y2: (r1 * Math.sin(a)).toFixed(2) }, tickG);
+}
+const fragG = sv('g', {}), FR = [];
+for (let i = 0; i < 22; i++) {
+  const a0 = -Math.PI / 2 + i * 2 * Math.PI / 22 + 0.03, a1 = a0 + 2 * Math.PI / 22 - 0.06, am = (a0 + a1) / 2;
+  const r = i % 2 ? RC.R : RC.R + 10;
+  FR.push({ e: sv('path', { class: 'frag', d: arcBand(r - 1.5, r + 1.5 + (i % 3 === 0 ? 7 : 0), a0, a1) }, fragG), am, v: 140 + rnd(i * 5.3) * 170, spin: (rnd(i * 2.7) * 2 - 1) * 70 });
+}
+const shock = sv('circle', { class: 'shock' });
+
+// LV 读数：C4 第 182–197 帧 99→50（她往下一拉）；C8 前半 50→1，按六张卡碎裂的时刻越掉越快
+const C8LV = [[412, 50], [422, 49], [432, 42], [437, 33], [441, 20], [445, 11], [448, 2], [450, 1]];
+function level(f) {
+  if (f < 182) return 99;
+  if (f <= 229) return Math.round(99 - 49 * eio(seg(f, 182, 197)));
+  if (f < 403) return 50;
+  if (f <= 450) return Math.round(interp(C8LV, f));
+  return 1;
+}
+const BURN = {};  // LV.k 在第几帧被烧掉
+for (let k = 2; k <= 50; k++) { for (let f = 403; f <= 451; f++) if (level(f) < k) { BURN[k] = f; break; } }
+
+/* ---------- 每帧 ---------- */
+function renderBoss(f) {
+  let on = false, x = 320, y = 26, op = 1, dx = 0, dy = 0, hot = 0, p = 1;
+  if (f >= 13 && f <= 57) {                        // C1：砸地反色之后开机，顶部居中（样张位置）
+    on = true; p = boot(boss, f, 13, 5); hot = Math.max(decay(f, 17, 4), 0.6 * decay(f, 48, 4));
+  } else if (f >= 96 && f <= 153) {                // C3：巨像的头在顶部正中，挪到底部；残血每拍闪一下
+    on = true; y = 607; p = boot(boss, f, 96, 3);
+    for (const b of [106, 115, 125, 134, 144]) hot = Math.max(hot, decay(f, b, 4));
+  } else if (f >= 231 && f <= 261 && !(f >= 240 && f <= 242)) {  // C5：左上压在石壳上；闪白、反色三帧让开；撞击后震、血不掉
+    on = true; x = 36; p = boot(boss, f, 231, 4);
+    if (f >= 243) { const k = f - 243, a = 12 * Math.exp(-k / 3.2); dx = (rnd(f * 3.1) * 2 - 1) * a; dy = (rnd(f * 7.7) * 2 - 1) * a * .6; hot = decay(f, 243, 5); }
+    op = 1 - seg(f, 256, 261);
+  }
+  if (!show(boss, on)) return false;
+  if (p >= 1) boss.style.clipPath = 'none';
+  boss.style.left = x + 'px'; boss.style.top = y + 'px';
+  boss.style.transform = `translate(${dx.toFixed(2)}px,${dy.toFixed(2)}px)`;
+  boss.style.opacity = op;
+  bossIn.forEach((e, i) => { const q = seg(f, (f >= 231 ? 231 : f >= 96 ? 96 : 13) + 1 + i, (f >= 231 ? 231 : f >= 96 ? 96 : 13) + 4 + i); e.style.opacity = q; e.style.transform = `translateX(${(-8 * (1 - eo(q))).toFixed(2)}px)`; });
+  bossFill.style.background = hot > 0 ? `rgb(255,${Math.round(82 + 173 * hot)},${Math.round(66 + 189 * hot)})` : '';
+  bossFill.style.boxShadow = hot > 0 ? `0 0 ${6 + 10 * hot}px #fff,0 0 ${18 + 16 * hot}px rgba(255,82,66,.9)` : '';
+  return true;
+}
+
+function renderTag2(f) {  // C2：第 72 帧她猛睁眼 → 名牌弹出；第 86 帧（3.6 秒第二记重击）亮一下
+  if (!show(tag2, f >= 72 && f <= 95)) return null;
+  const W = tag2.offsetWidth, H = tag2.offsetHeight, tx = Math.round(968 - W / 2), ty = 44;
+  tag2.style.left = tx + 'px'; tag2.style.top = ty + 'px';
+  boot(tag2, f, 74, 4, 'left');
+  [...tag2.querySelectorAll('.in')].forEach((e, i) => { e.style.opacity = seg(f, 76 + i, 79 + i); });
+  const pulse = f >= 86 ? 1 - eo(seg(f, 86, 92)) : 0, flare = Math.max(decay(f, 77, 5), pulse);
+  tag2.style.transform = `scale(${(1 + 0.07 * pulse).toFixed(4)})`; tag2.style.transformOrigin = '0 50%';
+  tag2.querySelector('.lv').style.textShadow = flare ? `0 0 ${10 + 14 * flare}px var(--glow),0 0 ${2 + 4 * flare}px #fff` : '';
+  const h = head('C2', f), ax = h.x + h.d * 1.75, ay = h.y - h.d * 0.9;
+  return { pts: [[ax, ay], [tx - 22, ty + H / 2], [tx, ty + H / 2]], p: seg(f, 72, 75), red: false, f0: 72 };
+}
+
+function renderTag8(f) {  // C8 后半：闪白退掉后红字 LV.1 弹出，挂在头的左边（右边是红披风）；第 470 帧最后一击亮一下
+  if (!show(tag8, f >= 455 && f <= 479)) return null;
+  // 右沿固定在 x=362：头在 x≈480–495 之间晃，给引线留出 ~120px
+  const W = tag8.offsetWidth, H = tag8.offsetHeight, tx = Math.round(362 - W), ty = 30;
+  tag8.style.left = tx + 'px'; tag8.style.top = ty + 'px';
+  boot(tag8, f, 456, 4, 'right');
+  [...tag8.querySelectorAll('.in')].forEach((e, i) => { e.style.opacity = seg(f, 457 + i, 459 + i); });
+  const flare = Math.max(decay(f, 458, 5), decay(f, 470, 7));
+  tag8.style.transformOrigin = '100% 50%';
+  tag8.style.transform = `scale(${(1 + 0.08 * decay(f, 470, 6)).toFixed(4)})`;
+  tag8.querySelector('.lv').style.textShadow = flare ? `0 0 ${10 + 16 * flare}px rgba(255,47,75,.95),0 0 ${2 + 5 * flare}px #fff` : '';
+  const h = head('C8b', f), ax = h.x - h.d * 1.45, ay = h.y - h.d * 0.55;
+  return { pts: [[ax, ay], [tx + W + 22, ty + H / 2], [tx + W, ty + H / 2]], p: seg(f, 455, 458), red: true, f0: 455 };
+}
+
+function renderTag11(f) {  // C11：第 653 帧（27.2 秒最后一记）头顶落下孤零零的 LV.1
+  if (!show(tag11, f >= 653)) return false;
+  const W = tag11.offsetWidth, q = seg(f, 653, 658);
+  tag11.style.left = Math.round(634 - W / 2) + 'px';
+  tag11.style.top = (10 - 14 * (1 - eo(q))).toFixed(2) + 'px';
+  tag11.style.opacity = seg(f, 653, 655);
+  tag11.style.transform = `scale(${(0.9 + 0.1 * eback(q)).toFixed(4)})`;
+  const flare = decay(f, 654, 7);
+  tag11.querySelector('.lv').style.opacity = seg(f, 654, 656);
+  tag11.querySelector('.lv').style.textShadow = flare ? `0 0 ${10 + 14 * flare}px var(--glow),0 0 ${2 + 4 * flare}px #fff` : '';
+  return true;
+}
+
+function renderPawn(f) {
+  const c4 = f >= 163 && f <= 229, c8 = f >= 403 && f <= 450;
+  if (!show(pawn, c4 || c8)) return false;
+  const lv = level(f), keep = (lv - 1) / 98 * 100;
+  P.keep.style.height = keep + '%'; P.burn.style.height = (100 - keep) + '%'; P.mk.style.top = (100 - keep) + '%';
+  P.to.textContent = lv; P.to.classList.toggle('red', lv <= 10);
+  if (c4) {   // 6.8 秒（第 163 帧）进鼓时开机；她往下一拉 99→50；8.33 秒白光时盖“永久典当·不可逆”
+    pawn.style.left = '36px'; pawn.style.top = '30px'; pawn.style.transform = '';
+    boot(pawn, f, 163, 6);
+    P.ins.forEach((e, i) => { e.style.opacity = seg(f, 165 + 2 * i, 168 + 2 * i); });
+    P.from.textContent = '99';
+    const d = seg(f, 182, 185); P.from.style.opacity = d; P.arr.style.opacity = d;
+    const w = seg(f, 200, 203); P.warn.style.opacity = f >= 200 ? 1 : 0;
+    P.warn.style.transform = `scale(${(1 + 0.25 * (1 - eo(w))).toFixed(4)})`;
+    P.warn.style.filter = f >= 200 && f < 203 ? `brightness(${1 + (1 - w) * 1.5})` : '';
+    const fl = Math.max(decay(f, 221, 6), 0.5 * decay(f, 197, 4));
+    P.to.style.textShadow = fl ? `0 0 ${16 + 18 * fl}px var(--glow),0 0 ${3 + 5 * fl}px #fff` : '';
+    P.to.style.transform = '';
+  } else {    // C8 前半：缩小一点免得压剑；50→1，越烧越快；警示条闪
+    pawn.style.left = '30px'; pawn.style.top = '24px'; pawn.style.transform = 'scale(.78)';
+    boot(pawn, f, 403, 3);
+    P.ins.forEach(e => { e.style.opacity = 1; });
+    P.from.textContent = '50'; P.from.style.opacity = 1; P.arr.style.opacity = 1;
+    P.warn.style.opacity = (0.7 + 0.3 * Math.abs(Math.sin((f - 403) * (0.35 + 0.02 * (f - 403))))).toFixed(3);
+    P.warn.style.transform = ''; P.warn.style.filter = '';
+    const hit = CARDS.slice(3).reduce((m, c) => Math.max(m, decay(f, c.tsh, 3)), 0) + decay(f, 449, 2);
+    P.to.style.textShadow = hit ? (lv <= 10 ? `0 0 ${16 + 16 * hit}px rgba(255,47,75,.95),0 0 4px #fff` : `0 0 ${16 + 16 * hit}px var(--glow),0 0 4px #fff`) : '';
+    P.to.style.transform = `scale(${(1 + 0.08 * Math.min(1, hit)).toFixed(4)})`;
+  }
+  return true;
+}
+
+function renderCards(f) {
+  let any = false;
+  for (const c of CARDS) {
+    const on = f >= c.tin && f <= c.end && f < c.tsh + c.dur;
+    if (!show(c.e, on)) continue;
+    any = true;
+    const pin = eback(seg(f, c.tin, c.tin + 4)), a = seg(f, c.tin, c.tin + 2);
+    c.e.style.transform = `rotate(${c.r}deg) scale(${(c.s * (0.82 + 0.18 * pin)).toFixed(4)})`;
+    c.e.style.opacity = f === c.tin + 1 ? 0.45 : a;   // 出现时闪一下
+    c.e.innerHTML = c.html;
+    if (f >= c.tsh) shatter(c.e, seg(f, c.tsh, c.tsh + c.dur), c.seed);
+    const hot = decay(f, c.tsh, 3);
+    if (hot) { const h = document.createElement('div'); h.className = 'hot'; h.style.opacity = (0.85 * hot).toFixed(3); c.e.appendChild(h); }
+  }
+  return any;
+}
+
+function renderRing(f) {
+  const on = f >= 403 && f <= 450, frag = f >= 451 && f <= 463;
+  ringG.style.display = on ? '' : 'none'; fragG.style.display = frag ? '' : 'none'; shock.style.display = frag && f <= 459 ? '' : 'none';
+  const z = 1 + 0.06 * seg(f, 403, 450);     // 跟粗剪里的后期推镜（1.0→1.06）
+  if (on) {
+    ringG.setAttribute('transform', `translate(${RC.x},${RC.y}) scale(${z.toFixed(4)})`);
+    const bp = seg(f, 403, 410), C = 2 * Math.PI * RC.R, lv = level(f);
+    const red = clamp((16 - lv) / 14);           // 掉到 15 级以下开始变红
+    const flick = lv <= 10 ? (rnd(f * 1.7) > .35 ? 1 : .35) : 1;
+    ringMain.style.stroke = `rgba(${Math.round(lerp(226, 255, red))},${Math.round(lerp(243, 47, red))},${Math.round(lerp(255, 75, red))},${(.92 * flick).toFixed(3)})`;
+    ringMain.style.filter = `drop-shadow(0 0 ${4 + 6 * red}px ${red > .5 ? 'rgba(255,47,75,.9)' : 'rgba(125,208,255,.85)'})`;
+    ringMain.style.strokeDasharray = C; ringMain.style.strokeDashoffset = (1 - eo(bp)) * C;
+    ringIn.style.opacity = (eo(bp) * .9 * flick).toFixed(3);
+    tickG.setAttribute('transform', `rotate(${((f - 403) * 0.9).toFixed(2)})`); tickG.style.opacity = seg(f, 405, 410).toFixed(3);
+    SEGS.forEach((s, i) => {
+      const k = i + 2, fb = BURN[k], shown = seg(f, 403 + i * 0.12, 405 + i * 0.12);
+      if (fb !== undefined && f >= fb) {           // 烧掉：红闪两帧再淡出
+        const t = f - fb;
+        s.style.fill = t < 2 ? '#FF4A5E' : 'rgba(255,47,75,.8)';
+        s.style.opacity = t < 2 ? 1 : clamp(1 - (t - 1) / 3);
+        s.style.filter = t < 2 ? 'drop-shadow(0 0 6px rgba(255,47,75,1))' : '';
+      } else {
+        s.style.fill = 'var(--ink)'; s.style.opacity = shown.toFixed(3); s.style.filter = 'drop-shadow(0 0 3px rgba(125,208,255,.9))';
+      }
+    });
+  }
+  if (frag) {   // 第 451 帧起炸开：碎片沿半径飞出、旋转、变淡；一圈冲击波
+    const t = (f - 451) / 12, zz = 1.06;
+    fragG.setAttribute('transform', `translate(${RC.x},${RC.y}) scale(${zz})`);
+    FR.forEach((q, i) => {
+      const d = q.v * eo(t), ox = Math.cos(q.am) * d, oy = Math.sin(q.am) * d + 60 * t * t;
+      const cx = Math.cos(q.am) * RC.R, cy = Math.sin(q.am) * RC.R;
+      q.e.setAttribute('transform', `translate(${ox.toFixed(2)},${oy.toFixed(2)}) rotate(${(q.spin * t).toFixed(2)},${cx.toFixed(2)},${cy.toFixed(2)})`);
+      q.e.style.stroke = i % 2 ? 'rgba(255,90,110,.95)' : 'rgba(236,250,255,.95)';
+      q.e.style.fill = q.e.style.stroke;
+      q.e.style.opacity = (1 - t).toFixed(3);
+      q.e.style.filter = 'drop-shadow(0 0 4px rgba(255,255,255,.9))';
+    });
+    const ts = (f - 451) / 8;
+    shock.setAttribute('cx', RC.x); shock.setAttribute('cy', RC.y); shock.setAttribute('r', (RC.R * zz * (1 + 0.9 * eo(ts))).toFixed(1));
+    shock.style.stroke = 'rgba(240,252,255,.95)'; shock.style.strokeWidth = (8 * (1 - ts) + 1).toFixed(2); shock.style.opacity = (1 - ts).toFixed(3);
+    shock.style.filter = 'drop-shadow(0 0 10px rgba(160,225,255,.9))';
+  }
+  return on || frag;
+}
+
+function renderClear(f) {   // C11：第 614 帧（25.6 秒结尾第一记重击）砸进来；第 643 帧（26.8 秒）再亮一下
+  if (!show(clear, f >= 614)) return false;
+  clear.style.left = '56px'; clear.style.top = '214px';
+  const q = eo(seg(f, 614, 618)), Wd = clear.offsetWidth;
+  clear.style.clipPath = q >= 1 ? 'none' : `inset(-40px ${(1 - q) * 100}% -40px 0)`;
+  CL.edge.style.left = (q * Wd) + 'px'; CL.edge.style.opacity = q > 0 && q < 1 ? 1 : decay(f, 618, 3);
+  const n = Math.floor(seg(f, 615, 622) * EN.length + 1e-6); CL.en.textContent = EN.slice(0, n);
+  const zp = seg(f, 616, 620), glow = Math.max(decay(f, 616, 8), 0.8 * decay(f, 643, 7));
+  CL.zh.style.opacity = seg(f, 616, 617); CL.zh.style.transform = `scale(${(1 + 0.12 * (1 - eo(zp))).toFixed(4)})`;
+  CL.zh.style.textShadow = glow ? `0 0 ${20 + 22 * glow}px var(--glow),0 0 ${2 + 6 * glow}px #fff` : '';
+  CL.rule.style.transform = `scaleX(${eo(seg(f, 619, 625)).toFixed(4)})`;
+  CL.sub.style.opacity = seg(f, 622, 627);
+  return true;
+}
+
+const SUBS = [[289, 345, '还不够……'], [348, 402, '那就全拿去吧！']];
+function renderSub(f) {
+  const s = SUBS.find(([a, b]) => f >= a && f <= b);
+  if (!show(sub, !!s)) return false;
+  sub.innerHTML = s[2].replace(/…+/g, m => `<span class="ell">${m}</span>`);
+  sub.style.opacity = Math.min(seg(f, s[0], s[0] + 2), 1 - seg(f, s[1] - 1, s[1] + 1)).toFixed(3);
+  return true;
+}
+
+window.renderFrame = function (f, mask = false) {
+  document.body.classList.toggle('mask', !!mask);
+  const b = renderBoss(f), pw = renderPawn(f), cd = renderCards(f), cl = renderClear(f), t11 = renderTag11(f);
+  const l2 = renderTag2(f), l8 = renderTag8(f), rg = renderRing(f), sb = renderSub(f);
+  const L = l2 || l8;
+  drawLead(L ? L.pts : null, L ? L.p : 0, L ? L.red : false, L ? L.f0 : 0, f);
+  const glass = b || pw || cd || cl || t11 || !!l2 || !!l8;
+  return { any: glass || rg || sb, glass };
+};
+
+const h = parseInt(location.hash.slice(1), 10);
+if (!Number.isNaN(h)) window.renderFrame(h, location.search.includes('mask'));
+</script></body></html>

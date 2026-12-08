@@ -1,0 +1,12 @@
+{
+ "note": "配乐 v1：Flow Music（Lyria 3.5）第 1 版 flow-t1，150 BPM，源里第一拍在 0.01 秒。时间线拍点 = 0.4k 秒；每段 at − src_t ≡ −0.01（模 0.4），拍子都对上。0–20 秒重拍落在第 1、5、9… 拍（C1 砸地在第 1 拍 0.42 秒），C9 静音之后换成落在第 0、4、8… 拍，让 22.4 秒砸回正好是小节第一拍。",
+ "out": "assets/music/edit/score-v1.wav",
+ "seconds": 28.791667,
+ "parts": [
+  {"name": "P1 开头两记重击 → 第 5 小节进鼓（C1–C5）", "src": "assets/music/flow/flow-t1.wav", "src_t": 0.0, "at": 0.39, "until": 12.0, "fade_in": 0.004, "fade_out": 0.04},
+  {"name": "P2 中段安静段垫台词（C6–C7）", "src": "assets/music/flow/flow-t1.wav", "src_t": 117.21, "at": 12.0, "until": 16.8, "fade_in": 0.04, "fade_out": 0.04},
+  {"name": "P3a 推进 → 19.6 秒最后一击，20.0 秒掐断（C8）", "src": "assets/music/flow/flow-t1.wav", "src_t": 134.81, "at": 16.8, "until": 20.0, "fade_in": 0.04, "fade_out": 0.012},
+  {"name": "P3b 上扬 → 22.4 秒全编制砸回（C10）", "src": "assets/music/flow/flow-t1.wav", "src_t": 140.41, "at": 22.0, "until": 25.6, "fade_in": 0.03, "fade_out": 0.04},
+  {"name": "P4 结尾两记重击 + 余音（C11）", "src": "assets/music/flow/flow-t1.wav", "src_t": 164.81, "at": 25.6, "until": 28.791667, "fade_in": 0.04, "fade_out": 0.3}
+ ]
+}

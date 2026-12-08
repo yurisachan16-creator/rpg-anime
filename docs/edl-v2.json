@@ -1,0 +1,366 @@
+{
+ "note": "v2 = v2a + HUD（A 冷光全息，hud/hud.html 逐帧截图 → video/hud/v1，玻璃面板背后模糊）+ 中文字幕（在 HUD 层里）+ 程序合成音效（scripts/sfx_synth.py → assets/sfx/gen）。音效 at = 画面命中帧/24 − 文件里的命中点；frame/what 只是备注。 C4 进鼓后的两下心跳（7.2、7.8 秒）删了：配乐低频那里很密，心跳听不出来，只会把峰值顶高、让限幅器把整片压小。",
+ "out": "video/cut/v2/rpg-v2.mp4",
+ "size": [
+  1280,
+  720
+ ],
+ "shots": [
+  {
+   "id": "C1",
+   "src": "video/impact/C1-v2.mp4",
+   "start": 0,
+   "frames": 58,
+   "shake": 0,
+   "level": -18
+  },
+  {
+   "id": "C2",
+   "src": "video/flow/C2-t1.mp4",
+   "start": 1.45,
+   "frames": 38,
+   "shake": 0.25,
+   "level": -24
+  },
+  {
+   "id": "C3",
+   "src": "video/h3/out/C3-t3.mp4",
+   "start": 1.1,
+   "frames": 58,
+   "shake": 0.35,
+   "level": -25,
+   "push": [
+    1.0,
+    1.05
+   ],
+   "push_center": [
+    0.5,
+    0.4
+   ]
+  },
+  {
+   "id": "C4",
+   "src": "video/h3/out/C4-t3.mp4",
+   "start": 1.3,
+   "frames": 76,
+   "shake": 0.1,
+   "level": -24
+  },
+  {
+   "id": "C5",
+   "src": "video/c5v2/C5v2-k2-f10-satsuei.mp4",
+   "start": 0,
+   "frames": 58,
+   "satsuei": false,
+   "level": -18
+  },
+  {
+   "id": "C6",
+   "src": "video/h3/out/C6-t2.mp4",
+   "start": 3.0,
+   "frames": 38,
+   "shake": 0.25,
+   "level": -30
+  },
+  {
+   "id": "C7",
+   "src": "video/h3/out/C7-t1.mp4",
+   "start": 1.96,
+   "frames": 77,
+   "shake": 0.1,
+   "mute": true,
+   "push": [
+    1.0,
+    1.08
+   ],
+   "push_center": [
+    0.5,
+    0.3
+   ]
+  },
+  {
+   "id": "C8a",
+   "src": "video/h3/out/C8-t3.mp4",
+   "start": 0.9,
+   "frames": 48,
+   "shake": 0.3,
+   "level": -22,
+   "push": [
+    1.0,
+    1.06
+   ],
+   "push_center": [
+    0.5,
+    0.45
+   ]
+  },
+  {
+   "id": "C8b",
+   "src": "video/h3/out/C8-t1.mp4",
+   "start": 3.67,
+   "frames": 29,
+   "shake": 0.35,
+   "level": -20,
+   "flash_in": [
+    0.85,
+    0.45
+   ],
+   "push": [
+    1.05,
+    1.12
+   ],
+   "push_center": [
+    0.45,
+    0.5
+   ],
+   "push_ease": "in"
+  },
+  {
+   "id": "C9",
+   "src": "video/impact/C9-v1.mp4",
+   "start": 0,
+   "frames": 58,
+   "shake": 0,
+   "level": -18
+  },
+  {
+   "id": "C10",
+   "src": "video/h3/out/C10-t1.mp4",
+   "start": 0.3,
+   "speed": 1.25,
+   "frames": 76,
+   "shake": 0.15,
+   "impact": [
+    0.05
+   ],
+   "level": -24,
+   "push": [
+    1.06,
+    1.0
+   ],
+   "push_ease": "inout",
+   "flash_in": [
+    0.7,
+    0.3
+   ]
+  },
+  {
+   "id": "C11",
+   "src": "video/h3/out/C11-t3.mp4",
+   "start": 1.95,
+   "frames": 77,
+   "shake": 0.08,
+   "level": -40
+  }
+ ],
+ "audio": [
+  {
+   "src": "video/h3/out/C7-t1.mp4",
+   "sync": "C7",
+   "pre": 1.5833,
+   "post": 0,
+   "gain_db": 0
+  }
+ ],
+ "music": {
+  "src": "assets/music/edit/score-v1.wav",
+  "gain_db": 0,
+  "duck": [
+   {
+    "from": 12.0,
+    "to": 16.75,
+    "db": -6,
+    "fade": 0.15
+   }
+  ]
+ },
+ "overlay": {
+  "dir": "video/hud/v1",
+  "blur": 6
+ },
+ "fade_out": 0.3,
+ "sfx": [
+  {
+   "src": "assets/sfx/gen/heart.wav",
+   "at": 2.4167,
+   "gain_db": -4.5,
+   "frame": 58,
+   "what": "C2 切进来第一下心跳"
+  },
+  {
+   "src": "assets/sfx/gen/ui_reveal.wav",
+   "at": 3.0833,
+   "gain_db": -21,
+   "frame": 74,
+   "what": "C2 名牌 LV.99 弹出"
+  },
+  {
+   "src": "assets/sfx/gen/heart.wav",
+   "at": 3.2,
+   "gain_db": -5.5,
+   "frame": 76.8,
+   "what": "C2 第二下心跳（3.2 秒）"
+  },
+  {
+   "src": "assets/sfx/gen/heart.wav",
+   "at": 6.4167,
+   "gain_db": -4.5,
+   "frame": 154,
+   "what": "C4 心跳"
+  },
+  {
+   "src": "assets/sfx/gen/ui_boot.wav",
+   "at": 6.7917,
+   "gain_db": -17,
+   "frame": 163,
+   "what": "C4 典当面板开机（6.8 秒进鼓）"
+  },
+  {
+   "src": "assets/sfx/gen/ticks_c4.wav",
+   "at": 7.5833,
+   "gain_db": -19.5,
+   "frame": 182,
+   "what": "LV 99→50 读数"
+  },
+  {
+   "src": "assets/sfx/gen/pop_1.wav",
+   "at": 7.7083,
+   "gain_db": -17.5,
+   "frame": 185,
+   "what": "日期卡 LV.98"
+  },
+  {
+   "src": "assets/sfx/gen/pop_2.wav",
+   "at": 7.875,
+   "gain_db": -16.5,
+   "frame": 189,
+   "what": "日期卡 LV.87"
+  },
+  {
+   "src": "assets/sfx/gen/pop_3.wav",
+   "at": 8.0417,
+   "gain_db": -12,
+   "frame": 193,
+   "what": "日期卡 LV.73"
+  },
+  {
+   "src": "assets/sfx/gen/glass_c4a.wav",
+   "at": 8.4167,
+   "gain_db": -2,
+   "frame": 202,
+   "what": "LV.98 碎"
+  },
+  {
+   "src": "assets/sfx/gen/glass_c4b.wav",
+   "at": 8.7917,
+   "gain_db": -4,
+   "frame": 211,
+   "what": "LV.87 碎"
+  },
+  {
+   "src": "assets/sfx/gen/glass_c4c.wav",
+   "at": 9.2083,
+   "gain_db": -7,
+   "frame": 221,
+   "what": "LV.73 碎"
+  },
+  {
+   "src": "assets/sfx/gen/hum.wav",
+   "at": 12.0,
+   "gain_db": -24,
+   "frame": 288,
+   "what": "C6 裂剑嗡鸣"
+  },
+  {
+   "src": "assets/sfx/gen/ring_draw.wav",
+   "at": 16.7917,
+   "gain_db": -18.5,
+   "frame": 403,
+   "what": "C8a 光环画出"
+  },
+  {
+   "src": "assets/sfx/gen/ticks_c8.wav",
+   "at": 17.1667,
+   "gain_db": -17,
+   "frame": 412,
+   "what": "LV 50→1 读数"
+  },
+  {
+   "src": "assets/sfx/gen/glass_c8a.wav",
+   "at": 17.5833,
+   "gain_db": -9,
+   "frame": 422,
+   "what": "LV.49 碎"
+  },
+  {
+   "src": "assets/sfx/gen/glass_c8b.wav",
+   "at": 18.0,
+   "gain_db": -7,
+   "frame": 432,
+   "what": "LV.42 碎"
+  },
+  {
+   "src": "assets/sfx/gen/glass_c8c.wav",
+   "at": 18.2083,
+   "gain_db": -8,
+   "frame": 437,
+   "what": "LV.33 碎"
+  },
+  {
+   "src": "assets/sfx/gen/glass_c8d.wav",
+   "at": 18.375,
+   "gain_db": -3.5,
+   "frame": 441,
+   "what": "LV.20 碎"
+  },
+  {
+   "src": "assets/sfx/gen/glass_c8e.wav",
+   "at": 18.5417,
+   "gain_db": -6.5,
+   "frame": 445,
+   "what": "LV.11 碎"
+  },
+  {
+   "src": "assets/sfx/gen/glass_c8f.wav",
+   "at": 18.6667,
+   "gain_db": -7.5,
+   "frame": 448,
+   "what": "LV.2 碎"
+  },
+  {
+   "src": "assets/sfx/gen/ring_shatter.wav",
+   "at": 18.5117,
+   "gain_db": 0,
+   "frame": 451,
+   "what": "光环炸碎（切 C8b）"
+  },
+  {
+   "src": "assets/sfx/gen/alert.wav",
+   "at": 19.0,
+   "gain_db": -13.5,
+   "frame": 456,
+   "what": "红字 凛音 LV.1"
+  },
+  {
+   "src": "assets/sfx/gen/sword_ring.wav",
+   "at": 20.0,
+   "gain_db": -10,
+   "frame": 480,
+   "what": "C9 配乐抽空，只剩剑鸣（文件 0.5 秒 = 第 492 帧挥斩）"
+  },
+  {
+   "src": "assets/sfx/gen/clear_chime.wav",
+   "at": 25.5833,
+   "gain_db": -18,
+   "frame": 614,
+   "what": "首杀达成"
+  },
+  {
+   "src": "assets/sfx/gen/ping.wav",
+   "at": 27.2083,
+   "gain_db": -22,
+   "frame": 653,
+   "what": "头顶孤零零的 LV.1"
+  }
+ ]
+}

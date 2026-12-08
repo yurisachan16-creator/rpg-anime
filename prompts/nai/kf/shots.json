@@ -1,0 +1,57 @@
+{
+ "C1": {
+  "ref": "assets/nai/settei-boss-1-s1207201.png",
+  "char": "giant faceless obsidian stone colossus, charcoal black angular body, no face, huge black claws, glowing pure white rhombus core in chest",
+  "prompt": "no humans, wide shot, low angle, the colossus slamming its huge black claw into the stone floor, shockwave, debris and dust exploding outward, cracks spreading across the floor, impact, motion blur, vast grey-white stone hall, tall square stone pillars, cracked stone floor, cold white light from above, floating dust"
+ },
+ "C2": {
+  "ref": "assets/nai/ref-rinne-A-front.png",
+  "char": "1girl, silver-gray hair, short hair, single long sidelock, steel blue eyes, charcoal black high-collar combat jacket, crimson short cape over left shoulder, white bracers, black shorts, black thigh-high boots, kneeling on one knee, panting, sweat, looking up sharply, intense eyes",
+  "prompt": "medium close-up, she grips a black straight sword planted in the cracked floor, debris, vast grey-white stone hall, tall square stone pillars, cracked stone floor, cold white light from above, floating dust"
+ },
+ "C3": {
+  "ref": "assets/nai/settei-boss-1-s1207201.png",
+  "char": "giant faceless obsidian stone colossus, charcoal black angular body, no face, huge black claws, glowing pure white rhombus core in chest",
+  "prompt": "no humans, pov, from below, worm's-eye view, through thick dust haze the colossus looms over the viewer, foreground a large fallen tower shield lying on the cracked floor and a fallen wooden magic staff beside it, foreground blur, vast grey-white stone hall, tall square stone pillars, cracked stone floor, cold white light from above, floating dust"
+ },
+ "C4": {
+  "ref": "assets/nai/ref-rinne-A-front.png",
+  "char": "1girl, silver-gray hair, short hair, single long sidelock, steel blue eyes, charcoal black high-collar combat jacket, crimson short cape over left shoulder, white bracers, black shorts, black thigh-high boots, hand focus",
+  "prompt": "close-up, her left hand raised in front of her chest, fingers slightly trembling, about to swipe down in the air, a black sword blade blurred in the foreground, faint white light particles flowing toward the blade, charcoal black sleeve, white bracer, dim stone hall background, depth of field"
+ },
+ "C5": {
+  "ref": "assets/nai/ref-rinne-A-front.png",
+  "char": "1girl, silver-gray hair, short hair, single long sidelock, steel blue eyes, charcoal black high-collar combat jacket, crimson short cape over left shoulder, white bracers, black shorts, black thigh-high boots, slashing, knocked back, cape flapping",
+  "prompt": "medium shot, dynamic angle, she slashes a black sword glowing with white light into the black stone chest of a giant colossus, sparks bursting at the point of impact, recoil, motion lines, vast grey-white stone hall, tall square stone pillars, cracked stone floor, cold white light from above, floating dust"
+ },
+ "C6": {
+  "ref": null,
+  "char": "",
+  "prompt": "pov hands, from above, looking down at a hand holding a black straight sword, simple black cross guard, white bracer on the wrist, deep cracks along the blade leaking faint white light, glowing cracks, cracked stone floor background, dust, depth of field"
+ },
+ "C7": {
+  "ref": "assets/nai/ref-rinne-A-front.png",
+  "char": "1girl, silver-gray hair, short hair, single long sidelock, steel blue eyes, charcoal black high-collar combat jacket, crimson short cape over left shoulder, white bracers, black shorts, black thigh-high boots, face focus, furrowed brows, mouth slightly open, sweat",
+  "prompt": "extreme close-up, she leans back against a cracked stone pillar, tiny glowing light particles at the corner of her mouth, looking up sharply from below, determined, cold white rim light, dim background"
+ },
+ "C8": {
+  "ref": "assets/nai/ref-rinne-A-front.png",
+  "char": "1girl, silver-gray hair, short hair, single long sidelock, steel blue eyes, charcoal black high-collar combat jacket, crimson short cape over left shoulder, white bracers, black shorts, black thigh-high boots, hair blowing, cape blowing",
+  "prompt": "medium close-up, dynamic, she pulls her left hand down hard in the air, intense white light surging along the black sword's spine, a pure white straight light blade shooting out from the broken blade, light rays, vast grey-white stone hall, tall square stone pillars, cracked stone floor, cold white light from above, floating dust"
+ },
+ "C9": {
+  "ref": "assets/nai/ref-rinne-A-front.png",
+  "char": "1girl, silver-gray hair, short hair, single long sidelock, steel blue eyes, charcoal black high-collar combat jacket, crimson short cape over left shoulder, white bracers, black shorts, black thigh-high boots, crouching low, lunging forward, dynamic pose",
+  "prompt": "low angle, medium shot, a giant black stone claw looms overhead at the top of the frame casting a shadow, she swings a white light blade upward in a bright arc, white light trail, motion blur, vast grey-white stone hall, tall square stone pillars, cracked stone floor, cold white light from above, floating dust"
+ },
+ "C10": {
+  "ref": "assets/nai/settei-boss-1-s1207201.png",
+  "char": "giant faceless obsidian stone colossus, charcoal black angular body, no face, huge black claws, glowing pure white rhombus core in chest",
+  "prompt": "no humans, wide shot, a diagonal white slash line cuts through the colossus, its body and white core splitting in half, dissolving into countless glowing light particles, light burst, vast grey-white stone hall, tall square stone pillars, cracked stone floor, cold white light from above, floating dust"
+ },
+ "C11": {
+  "ref": "assets/nai/ref-rinne-A-front.png",
+  "char": "1girl, silver-gray hair, short hair, single long sidelock, steel blue eyes, charcoal black high-collar combat jacket, crimson short cape over left shoulder, white bracers, black shorts, black thigh-high boots, kneeling on one knee, exhausted, satisfied smile, sweat, messy hair, looking up",
+  "prompt": "close-up, she leans on a broken dark sword, countless glowing light particles falling around her, soft white light, vast grey-white stone hall, tall square stone pillars, cracked stone floor, cold white light from above, floating dust, depth of field"
+ }
+}
