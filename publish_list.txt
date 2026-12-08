@@ -19,6 +19,7 @@ scripts/hd_master.py
 scripts/hud_preview.py
 scripts/impact_cut.py
 scripts/keyframes_v31.py
+scripts/keyframes_long.py
 scripts/music_analyze.py
 scripts/music_edit.py
 scripts/nai_gen.py
@@ -29,6 +30,7 @@ scripts/sfx_levels.py
 scripts/sfx_synth.py
 scripts/sheet.py
 scripts/storyboard_page.py
+scripts/storyboard_long.py
 scripts/take_sheets.py
 scripts/track_points.py
 hud/hud.html
