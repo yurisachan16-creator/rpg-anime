@@ -15,6 +15,7 @@ scripts/compare_sheets.py
 scripts/flow_board.py
 scripts/frame_sheet.py
 scripts/h3_jobs.py
+scripts/h3_jobs_long.py
 scripts/hd_master.py
 scripts/hud_preview.py
 scripts/impact_cut.py
